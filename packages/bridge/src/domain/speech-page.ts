@@ -18,4 +18,5 @@ export interface BufferStats {
   readonly maxEntries: number;
   readonly firstSeq: number | null;
   readonly lastSeq: number | null;
+  readonly headSeq: number;
 }

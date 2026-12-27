@@ -145,6 +145,7 @@ export const toStatus = ({
     maxEntries: buffer.maxEntries,
     firstSeq: buffer.firstSeq,
     lastSeq: buffer.lastSeq,
+    ...(buffer.headSeq !== undefined && { headSeq: buffer.headSeq }),
   },
   playwright: toServiceStatus(playwright),
   session: {

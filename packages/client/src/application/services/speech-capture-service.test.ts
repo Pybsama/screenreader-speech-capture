@@ -950,6 +950,29 @@ describe('speech dropped from the bridge buffer', () => {
     expect(texts(await sr.getSpeech({ since: 1 }))).toEqual(['two', 'three']);
   });
 
+  it('ignores drops before recording from a buffer emptied by a scoped clear', async () => {
+    const { api, sr } = setup();
+    api.restart();
+    api.speak('a', 'b');
+    api.dropOldest(1);
+    await sr.clear({ session: 'none' });
+
+    const recording = await sr.record(() => api.speak('after'));
+    expect(texts(recording.entries)).toEqual(['after']);
+    expect(recording.truncated).toBe(false);
+  });
+
+  it('reports speech lost during a recording even when it started with an empty buffer', async () => {
+    const { api, sr } = setup();
+    api.restart();
+    const recording = await sr.record(() => {
+      api.speak('first', 'second');
+      api.dropOldest(1);
+    });
+    expect(texts(recording.entries)).toEqual(['second']);
+    expect(recording.truncated).toBe(true);
+  });
+
   it('marks a recording whose speech was dropped before it was read', async () => {
     const { api, sr } = setup();
     api.speak('before');

@@ -64,7 +64,7 @@ export function bridgeApiContract(setup: (options?: SubjectOptions) => Promise<S
       const session = await api.startSession({ name: 'checkout' });
       const status = await api.status();
       expect(status.bridge.state).toBe('ready');
-      expect(status.buffer).toMatchObject({ size: 2, firstSeq: 1, lastSeq: 2 });
+      expect(status.buffer).toMatchObject({ size: 2, firstSeq: 1, lastSeq: 2, headSeq: 2 });
       expect(status.session).toMatchObject({ current: { id: session.id }, count: 1 });
     });
   });

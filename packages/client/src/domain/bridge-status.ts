@@ -48,7 +48,13 @@ export interface BridgeStatus {
      */
     lastSpeechAt: string | null;
   };
-  buffer: { size: number; maxEntries: number; firstSeq: number | null; lastSeq: number | null };
+  buffer: {
+    size: number;
+    maxEntries: number;
+    firstSeq: number | null;
+    lastSeq: number | null;
+    headSeq?: number;
+  };
   playwright: ServiceStatus;
   /** The current session and the number of listed sessions. */
   session: { current: Session | null; count: number };

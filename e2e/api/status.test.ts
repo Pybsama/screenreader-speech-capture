@@ -56,6 +56,7 @@ it('GET /status reports the buffer and the current session', async () => {
     maxEntries: 10_000,
     firstSeq: entries[0]!.seq,
     lastSeq: entries[1]!.seq,
+    headSeq: entries[1]!.seq,
   });
 });
 

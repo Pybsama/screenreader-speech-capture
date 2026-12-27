@@ -57,7 +57,7 @@ export const status = (current: Status['session']['current']): Status => ({
     connections: [{ id: 1, voice: 'eloquence', connectedAt: AT }],
     lastSpeechAt: AT,
   },
-  buffer: { size: 2, maxEntries: 10, firstSeq: 3, lastSeq: 4 },
+  buffer: { size: 2, maxEntries: 10, firstSeq: 3, lastSeq: 4, headSeq: 4 },
   playwright: service('running'),
   session: { current, count: 1 },
   input: {

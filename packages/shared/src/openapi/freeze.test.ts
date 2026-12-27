@@ -156,6 +156,7 @@ const FROZEN: Record<string, string> = {
   'Status.buffer.maxEntries': 'integer minimum=1',
   'Status.buffer.firstSeq': 'integer minimum=1 | null',
   'Status.buffer.lastSeq': 'integer minimum=1 | null',
+  'Status.buffer.headSeq': 'integer minimum=0, optional',
   'Status.playwright': '-> ServiceStatus',
   'Status.session': 'object',
   'Status.session.current': '-> Session | null',

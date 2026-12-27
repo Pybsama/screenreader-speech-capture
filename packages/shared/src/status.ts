@@ -129,6 +129,14 @@ export const StatusSchema = v.pipe(
       maxEntries: integer(1),
       firstSeq: v.nullable(integer(1)),
       lastSeq: v.nullable(integer(1)),
+      headSeq: v.optional(
+        v.pipe(
+          integer(0),
+          v.description(
+            'Highest seq issued in this run, including cleared and dropped entries. Before the first entry, one less than the first seq. Added in API 1.43.',
+          ),
+        ),
+      ),
     }),
     playwright: ServiceStatusSchema,
     session: v.pipe(
