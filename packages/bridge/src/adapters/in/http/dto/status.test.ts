@@ -21,7 +21,7 @@ describe('toStatusDto', () => {
         connections: [{ id: 1, voice: 'eloquence', connectedAt: AT_ISO }],
         lastSpeechAt: AT_ISO,
       },
-      buffer: { size: 2, maxEntries: 10, firstSeq: 3, lastSeq: 4 },
+      buffer: { size: 2, maxEntries: 10, firstSeq: 3, lastSeq: 4, headSeq: 4 },
       playwright: {
         state: 'running',
         version: '1.0.0',

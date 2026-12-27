@@ -48,7 +48,17 @@ export interface BridgeStatus {
      */
     lastSpeechAt: string | null;
   };
-  buffer: { size: number; maxEntries: number; firstSeq: number | null; lastSeq: number | null };
+  buffer: {
+    size: number;
+    maxEntries: number;
+    firstSeq: number | null;
+    lastSeq: number | null;
+    /**
+     * The highest `seq` handed out in this run, even if that entry was later cleared or dropped.
+     * Missing on bridges before API 1.43.
+     */
+    headSeq?: number;
+  };
   playwright: ServiceStatus;
   /** The current session and the number of listed sessions. */
   session: { current: Session | null; count: number };

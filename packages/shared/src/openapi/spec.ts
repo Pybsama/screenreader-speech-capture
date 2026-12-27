@@ -68,6 +68,7 @@ removed Playwright MCP: \`mcp\` is gone from the status, the config and the targ
 \`CONFIG_FILE_UNUSABLE\` error code: \`PUT /config\` answers \`409\` with it instead of \`503\` when the
 config file can't be used or written (an exception). 1.42 reads a \`since\` above every \`seq\` from
 the start in \`GET /speech\` and \`GET /speech/wait\`, as the stream does (an exception).
+1.43 added \`buffer.headSeq\` to \`GET /status\` so a client can start after cleared speech.
 
 Bridge and clients are released separately. Within a major version, an enum in an answer never gets
 another value (error codes may: handle an unknown one by its HTTP status), and a field added to an

@@ -108,7 +108,7 @@ describe('SpeechLog', () => {
       expect(log.page(0, 100).truncated).toBe(true);
       expect(log.page(1, 100).truncated).toBe(true);
       expect(log.page(2, 100).truncated).toBe(false);
-      expect(log.stats()).toEqual({ size: 3, maxEntries: 3, firstSeq: 3, lastSeq: 5 });
+      expect(log.stats()).toEqual({ size: 3, maxEntries: 3, firstSeq: 3, lastSeq: 5, headSeq: 5 });
     });
 
     it('stays correct over many overflows', () => {
@@ -122,7 +122,13 @@ describe('SpeechLog', () => {
       const log = silentSpeechLog(2);
       fill(log, 3);
       log.clear();
-      expect(log.stats()).toEqual({ size: 0, maxEntries: 2, firstSeq: null, lastSeq: null });
+      expect(log.stats()).toEqual({
+        size: 0,
+        maxEntries: 2,
+        firstSeq: null,
+        lastSeq: null,
+        headSeq: 3,
+      });
       const next = log.record(line('after'));
       expect(next.seq).toBe(4);
       expect(log.page(0, 100)).toEqual({ entries: [next], truncated: false, hasMore: false });

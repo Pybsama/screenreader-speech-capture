@@ -30,7 +30,7 @@ const status: Status = {
     connections: [],
     lastSpeechAt: null,
   },
-  buffer: { size: 0, maxEntries: 100, firstSeq: null, lastSeq: null },
+  buffer: { size: 0, maxEntries: 100, firstSeq: null, lastSeq: null, headSeq: 0 },
   playwright: service,
   session: { current: null, count: 0 },
   input: {

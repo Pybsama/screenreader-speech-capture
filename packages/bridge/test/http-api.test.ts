@@ -534,7 +534,7 @@ describe('HTTP API', () => {
         ],
         lastSpeechAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/) as string,
       },
-      buffer: { size: 1, maxEntries: 10000, firstSeq: 1, lastSeq: 1 },
+      buffer: { size: 1, maxEntries: 10000, firstSeq: 1, lastSeq: 1, headSeq: 1 },
       playwright: {
         state: 'stopped',
         version: '1.66.1',

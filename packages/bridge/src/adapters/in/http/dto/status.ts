@@ -62,6 +62,7 @@ export function toStatusDto({
       maxEntries: buffer.maxEntries,
       firstSeq: buffer.firstSeq,
       lastSeq: buffer.lastSeq,
+      headSeq: buffer.headSeq,
     },
     playwright: toServiceStatusDto(playwright),
     session: {

@@ -36,11 +36,17 @@ How the bridge listens, frames and decodes those lines is in
 
 The buffer is an in-memory list, oldest first, with at most `buffer.maxEntries` entries (default
 10 000). When it is full, the oldest entry is dropped for each new one. `GET /api/v1/status`
-reports `buffer.firstSeq` and `buffer.lastSeq`. If entries after a request's `since` were dropped
+reports `buffer.firstSeq` and `buffer.lastSeq`, both `null` when the buffer is empty.
+
+If entries after a request's `since` were dropped
 this way, the response has `"truncated": true`, so a test can tell that it missed something. So
 does a `since` from [before a restart](http-api.md#data-model).
 Entries removed by a clear don't count. The size can be set on the web UI's
 [Settings](web-ui.md#settings) page too.
+
+Since API 1.43, `buffer.headSeq` gives the highest `seq` issued in this run, even after a clear.
+Before the first entry it is one less than the run's first `seq`. Use it as `since` to read only
+what comes next, even if the newest entries were cleared.
 
 ## Sessions
 
