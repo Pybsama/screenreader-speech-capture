@@ -4,10 +4,8 @@ Chords as `press` (and `walk`) takes them, for the **desktop** keyboard layout w
 reader key. A laptop layout or changed key settings differ: ask the user. Taken from the
 [NVDA user guide](https://download.nvaccess.org/documentation/userGuide.html) and the
 [JAWS keystroke list](https://support.freedomscientific.com/Content/Documents/Manuals/JAWS/Keystrokes.txt).
-`CapsLock` as a held modifier is not yet tried on a real VM. Tried with JAWS in English and German in
-December 2026: `Insert+T`, `Insert+Tab`, `h`, `r`, `f`, `b`, `u`, `l`, `t`, `g`, `Control+Home` and
-the mode keys below; the other JAWS keys are from the keystroke list. What each screen
-reader says is in [screen reader phrasing](screen-reader-phrasing.md).
+`CapsLock` also works as the screen reader key if it is set as one in NVDA (not tried
+with JAWS). What each screen reader says is in [screen reader phrasing](screen-reader-phrasing.md).
 
 | Command | NVDA | JAWS |
 |---|---|---|
@@ -29,7 +27,6 @@ reader says is in [screen reader phrasing](screen-reader-phrasing.md).
 | Next cell in the row / the column (in a table) | `Control+Alt+Right` / `Control+Alt+Down` | `Control+Alt+Right` / `Control+Alt+Down` |
 | Next list | `l` | `l` |
 | Next list item | `i` | `i` |
-| Past the end of a list or table | `,` (comma) | Not in the keystroke list |
 | Find text on the page | `Insert+Control+F` (a dialog: type, `Enter`) | `Insert+Control+F` (the same; many users press `Control+F`, which may open the browser's find instead) |
 | Find the next / previous match | `Insert+F3` / `Insert+Shift+F3` | `F3` / `Shift+F3` |
 | Main region | No key: `d` to the landmark | `q` |
@@ -38,9 +35,17 @@ reader says is in [screen reader phrasing](screen-reader-phrasing.md).
 | Stop speaking | `Control` | `Control` |
 | Back to the previous page (the browser's) | `Alt+Left` | `Alt+Left` |
 
-Tried with NVDA (German program) in December 2026: `Insert+Control+F`, `l`, `i`, `k`, `2`. The table
-keys, `,`, the next-match keys and all of these with JAWS come from the guides above and aren't tried
-on a VM yet.
+Tried with NVDA in December 2026: `Insert+Control+F`, `l`, `i`, `k` and `2` (German program), `t`, the
+table keys and the next-match keys (English program). NVDA's `,` (past the end of a list or table) can't be sent: `press`
+has no comma key.
+
+Tried with JAWS in December 2026: all keys of the table in English, except the levels `4` to `6`, and in German
+`Insert+T`, `Insert+Tab`, `h`, `r`, `f`, `b`, `u`, `l`, `t`, `g` and `Control+Home`. `v` only answered
+"There are no visited links on this page", also after following one in the test browser.
+
+The table keys work only from inside a cell. In a table with a caption, NVDA's `t` stops on the caption,
+where they say "Not in a table cell": press `Down` first. JAWS's `t` goes
+straight to the first cell.
 
 `Insert+Tab` reports the focused element in both: name, role, state and description.
 
@@ -48,7 +53,8 @@ Say all can talk for a long time: raise `--timeout`, or expect `"status": "timeo
 elements is a dialog of its own; close it with `Escape` before the next step.
 
 After the last match, NVDA says "no next heading" and stays; JAWS says "wrapping to top" and moves
-to the first one. A walk with a letter key ends at a known name or a count, not at the end
+to the first one, but says "No more headings at level 1" after a level key and stays if there is only
+one heading of that level. A walk with a letter key ends at a known name or a count, not at the end
 message.
 
 ## Moves
@@ -60,7 +66,7 @@ into the keys above:
 |---|---|
 | next heading, heading of level n | next heading, or `1` to `6` |
 | landmark, region (by name) | next landmark (NVDA `d`, JAWS `r`) until its name; `main` also JAWS `q` |
-| table | next table, then table navigation |
+| table | next table (NVDA: `Down` if it stops on the caption), then table navigation |
 | table navigation down a column / along a row | next cell in the column / the row |
 | list, list item | next list, next list item. An item that is a link: in NVDA the item key stops on the bullet before it, where `Enter` does nothing; next link (`k`) reaches the link |
 | find "text" | find text on the page; in its dialog, type the text one key per `press` call, then `Enter`; next match as needed. See [typing into the find dialog](#typing-into-the-find-dialog) |
@@ -97,12 +103,12 @@ value. The screen reader switches by itself when focus reaches a field, and ofte
 sound only, which the bridge doesn't capture.
 
 **Signs of focus mode:** `document.activeElement` is a text field, `select`, editable area or a
-widget that handles keys itself (combobox, grid, application); a letter is echoed, appears in the
+widget that handles keys itself (combobox, grid, application); a letter appears in the
 field or changes a selection instead of moving.
 
 | To | NVDA | JAWS |
 |---|---|---|
-| Enter it | `Tab` to a field (switches by itself), `Enter` on a field, or `Insert+Space` (toggles) | `Tab` to a field (switches by itself); `Enter` on a field (not tried) |
+| Enter it | `Tab` to a field (switches by itself), `Enter` on a field, or `Insert+Space` (toggles) | `Tab` to a field (switches by itself); `Enter` on a field |
 | Leave it | `Escape`, or `Insert+Space` (toggles) | `Escape` (says "virtual PC Cursor", German "Virtueller PC Cursor") |
 | Leave it by moving | `Tab` to a control that isn't a field (a checkbox, a button) | The same |
 

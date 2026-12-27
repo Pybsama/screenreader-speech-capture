@@ -47,7 +47,7 @@ GitHub issues. This file only tracks milestones.
 - [x] Playwright fixture (`connectOptions`, `headless: false`, one session per test instead of
       clearing, transcript attachment) as the client's `./playwright` subpath export
       (`@playwright/test` an optional peer dependency, external in the bundle)
-- [x] Screen reader keys for NVDA and JAWS (experimental) in the fixture: option `speechCaptureScreenReader`,
+- [x] Screen reader keys for NVDA and JAWS in the fixture: option `speechCaptureScreenReader`,
       `screenReader.keys` ([client](usage/client.md#screen-reader-keys))
 
 ### M4 Native input ✅
@@ -300,8 +300,8 @@ Steps:
   - `speech-test.spec.ts`: **Send Insert+T**, only here
     - [x] A marker, then the keys; only speech after the marker counts
     - [x] It asks first while a session runs; off without native input; refused keys and silence
-- [ ] Screen reader tests (`e2e/screenreader/`), NVDA first, then JAWS. Each use case is what a user
-      does and what they must hear, or must not hear. The UI under test talks to a second bridge or
+- [ ] Screen reader tests (`e2e/screenreader/`), written for NVDA; many also run with JAWS. Each use case
+      is what a user does and what they must hear, or must not hear. The UI under test talks to a second bridge or
       the stub, except for the hidden log's feedback loop ([setup](../e2e/README.md#screen-reader))
   - [x] Harness: config, `pnpm e2e:screenreader`, the client's fixture, screen reader commands
         through native input
@@ -392,8 +392,7 @@ Steps:
     - [x] Browse mode, table keys, `Tab`, the elements list and a click give no row of the log
     - [x] No feedback loop: with the Monitor open and idle the screen reader falls silent and the
           log stops growing
-    - [ ] A paused log is read to its end, though the reading is recorded (written, not yet run on
-          the VM)
+    - [x] A paused log is read to its end, though the reading is recorded
     - [x] The toolbar and the sessions list still work
   - `settings/fields.spec.ts`: the Settings page
     - [x] Every field says its label, value and help, in browse and focus mode: text fields, lists

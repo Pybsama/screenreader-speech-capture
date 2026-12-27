@@ -48,7 +48,8 @@ As of December 2026, the web UI **does not fully meet** WCAG 2.2 AA. What we kno
   this meets 2.2.2 Pause, Stop, Hide (A), but a stricter reading is possible, because the page doesn't say so.
 
 There may be barriers we don't know of. The documentation is only checked for what a test can find
-([below](#what-we-do)). The CLIs have not been checked systematically with a screen reader.
+([below](#what-we-do)). The CLIs have not been checked systematically with a screen reader
+([#1085](https://github.com/TimoSto/screenreader-speech-capture/issues/1085)).
 
 ## What we do
 
@@ -74,8 +75,7 @@ There may be barriers we don't know of. The documentation is only checked for wh
 
 - The web UI needs a current browser with JavaScript.
 - Its automated tests run in Chromium.
-- The screen reader tests use Chrome on Windows. They were written with NVDA; running them with JAWS
-  is [in progress](https://github.com/TimoSto/screenreader-speech-capture/issues/752).
+- The screen reader tests use Chrome on Windows. They were written with NVDA and partially run with JAWS. Since both differ in their speech output, running the same tests with both has proven to be complicated.
 - Versions used for them in December 2026: Chrome 159 (`159.0.8154.109`), NVDA 2026.3.3
   (`2026.3.3.58941`) and JAWS 2027 (`2027.2610.428`).
 - Firefox, Safari and other screen readers, and other assistive technology are not tested.
