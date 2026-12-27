@@ -28,6 +28,16 @@ function setup(clock: FakeClock = new FakeClock()) {
   return { api, clock, sr };
 }
 
+// Before API 1.43 the client could only start from the newest entry still in the buffer.
+function omitHeadSeq(api: FakeBridgeApi) {
+  const status = api.status.bind(api);
+  api.status = async (call) => {
+    const snapshot = await status(call);
+    delete snapshot.buffer.headSeq;
+    return snapshot;
+  };
+}
+
 const texts = (entries: { text: string }[]) => entries.map((e) => e.text);
 
 describe('cursor', () => {
@@ -832,8 +842,13 @@ describe('bridge not observable', () => {
     api.speak('a', 'b');
     api.dropOldest(1);
     await sr.clear({ session: 'none' });
+    omitHeadSeq(api);
     await sr.waitForSilence({ quietFor: 500 });
     expect(clock.now()).toBe(500);
+    expect(api.calls).toContain('list 0');
+
+    // An explicit since includes the dropped entry, so the wait cannot rule out speech.
+    await expect(sr.waitForSilence({ since: 0 })).rejects.toMatchObject({ truncated: true });
   });
 
   it('reads once with timeout 0', async () => {
@@ -948,6 +963,29 @@ describe('speech dropped from the bridge buffer', () => {
     api.dropOldest(1);
     // Everything after seq 1 is still there.
     expect(texts(await sr.getSpeech({ since: 1 }))).toEqual(['two', 'three']);
+  });
+
+  it('ignores drops before recording from a buffer emptied by a scoped clear', async () => {
+    const { api, sr } = setup();
+    api.restart();
+    api.speak('a', 'b');
+    api.dropOldest(1);
+    await sr.clear({ session: 'none' });
+
+    const recording = await sr.record(() => api.speak('after'));
+    expect(texts(recording.entries)).toEqual(['after']);
+    expect(recording.truncated).toBe(false);
+  });
+
+  it('reports speech lost during a recording even when it started with an empty buffer', async () => {
+    const { api, sr } = setup();
+    api.restart();
+    const recording = await sr.record(() => {
+      api.speak('first', 'second');
+      api.dropOldest(1);
+    });
+    expect(texts(recording.entries)).toEqual(['second']);
+    expect(recording.truncated).toBe(true);
   });
 
   it('marks a recording whose speech was dropped before it was read', async () => {
@@ -1171,7 +1209,12 @@ describe('bridge restart', () => {
     api.speak('a', 'b');
     api.dropOldest(1);
     await sr.clear({ session: 'none' });
+    omitHeadSeq(api);
     await expect(sr.waitForSilence()).resolves.toEqual({ status: 'silent' });
+    expect(api.calls).toContain('list 1000');
+
+    // An explicit since includes the dropped entry, so the wait cannot rule out speech.
+    await expect(sr.waitForSilence({ since: 1000 })).rejects.toMatchObject({ truncated: true });
   });
 
   it('asks nothing extra when nothing is missing', async () => {

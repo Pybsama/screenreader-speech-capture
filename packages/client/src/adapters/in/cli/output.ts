@@ -158,6 +158,7 @@ const bridgeStatusEntries = {
     maxEntries: integer(1),
     firstSeq: nullableInteger(1),
     lastSeq: nullableInteger(1),
+    headSeq: v.exactOptional(integer(0)),
   }),
   playwright: ServiceStatusOutput,
   session: v.object({ current: v.nullable(SessionOutput), count: integer(0) }),

@@ -812,6 +812,7 @@ export class FakeBridgeApi implements BridgeApi {
         maxEntries: Number.isFinite(this.maxEntries) ? this.maxEntries : 10_000,
         firstSeq: this.entries[0]?.seq ?? null,
         lastSeq: this.entries.at(-1)?.seq ?? null,
+        headSeq: this.#seq,
       },
       playwright: {
         state: 'stopped',

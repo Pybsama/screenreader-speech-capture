@@ -11,11 +11,12 @@ export interface SpeechPosition {
 const beforeRun = (startedAt: string) => firstSeqOfRun(Date.parse(startedAt)) - 1;
 
 /**
- * Where the speech ends now: the newest entry's `seq`, or, with an empty buffer, the one before
- * the run's first, so that a read from there notices a restart.
+ * The end of speech is the highest `seq` handed out in this run, even if that entry was later
+ * cleared or dropped. Bridges before API 1.43 only report the newest remaining entry. With an
+ * empty buffer, use the position just before the run's first `seq` so a read can detect a restart.
  */
 export function endOfSpeech({ bridge, buffer }: BridgeStatus): SpeechPosition {
-  const seq = buffer.lastSeq ?? Math.max(0, beforeRun(bridge.startedAt));
+  const seq = buffer.headSeq ?? buffer.lastSeq ?? Math.max(0, beforeRun(bridge.startedAt));
   return { seq, run: bridge.startedAt };
 }
 

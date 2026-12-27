@@ -120,7 +120,8 @@ export class SpeechWaitService implements SpeechWaits {
     const from: SpeechPosition =
       since === undefined ? await this.#deps.reader.end(signal) : { seq: since };
     const settled = await this.#settle(from.seq, timing, signal);
-    // Something is missing: a restart, or only the gap a scoped clear leaves behind?
+    // Did the bridge restart? Without a caller's since, a scoped clear can also leave a gap
+    // on a bridge before API 1.43, where the starting position comes from the remaining entries.
     const restarted =
       settled.wentBack || (settled.truncated && (await this.#deps.reader.restarted(from, signal)));
     const verdict = silenceVerdict({

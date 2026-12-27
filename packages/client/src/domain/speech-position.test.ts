@@ -3,10 +3,18 @@ import type { BridgeStatus } from './bridge-status.js';
 import { endOfSpeech, isOtherRun } from './speech-position.js';
 
 const at = (ms: number) => new Date(ms).toISOString();
-const status = (startedAt: string, lastSeq: number | null) =>
-  ({ bridge: { startedAt }, buffer: { lastSeq } }) as BridgeStatus;
+const status = (startedAt: string, lastSeq: number | null, headSeq?: number) =>
+  ({ bridge: { startedAt }, buffer: { lastSeq, headSeq } }) as BridgeStatus;
 
 describe('endOfSpeech', () => {
+  it('starts after the newest entry even when it was cleared', () => {
+    expect(endOfSpeech(status(at(1000), 1002, 1005))).toEqual({ seq: 1005, run: at(1000) });
+  });
+
+  it('keeps the head when all entries have been cleared', () => {
+    expect(endOfSpeech(status(at(1000), null, 1005))).toEqual({ seq: 1005, run: at(1000) });
+  });
+
   it('is the newest entry', () => {
     expect(endOfSpeech(status(at(1000), 1005))).toEqual({ seq: 1005, run: at(1000) });
   });

@@ -1389,6 +1389,9 @@
                     }
                   ]
                 },
+                "headSeq": {
+                  "type": "integer"
+                },
                 "lastSeq": {
                   "anyOf": [
                     {
@@ -1767,6 +1770,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "headSeq": {
+                  "type": "integer"
                 },
                 "lastSeq": {
                   "anyOf": [

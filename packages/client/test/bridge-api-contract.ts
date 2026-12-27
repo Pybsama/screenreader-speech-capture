@@ -64,7 +64,7 @@ export function bridgeApiContract(setup: (options?: SubjectOptions) => Promise<S
       const session = await api.startSession({ name: 'checkout' });
       const status = await api.status();
       expect(status.bridge.state).toBe('ready');
-      expect(status.buffer).toMatchObject({ size: 2, firstSeq: 1, lastSeq: 2 });
+      expect(status.buffer).toMatchObject({ size: 2, firstSeq: 1, lastSeq: 2, headSeq: 2 });
       expect(status.session).toMatchObject({ current: { id: session.id }, count: 1 });
     });
   });
@@ -232,6 +232,7 @@ export function bridgeApiContract(setup: (options?: SubjectOptions) => Promise<S
       const session = await api.startSession({ name: 'one' });
       await subject.speak('inside');
       await api.clear('current');
+      expect((await api.status()).buffer).toMatchObject({ lastSeq: 1, headSeq: 2 });
       expect(texts((await readAll(api.readSpeech({ since: 0 }))).entries)).toEqual(['outside']);
       expect((await api.listSessions()).currentId).toBe(session.id);
       await subject.speak('again');

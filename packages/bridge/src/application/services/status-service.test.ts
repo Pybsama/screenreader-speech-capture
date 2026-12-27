@@ -65,7 +65,7 @@ describe('StatusService', () => {
         connections: [{ id: 2, voice: 'dev', connectedAt }],
         lastSpeechAt: null,
       },
-      buffer: { size: 1, maxEntries: 10, firstSeq: 1, lastSeq: 1 },
+      buffer: { size: 1, maxEntries: 10, firstSeq: 1, lastSeq: 1, headSeq: 1 },
       playwright: {
         state: 'running',
         version: '1.65.0',

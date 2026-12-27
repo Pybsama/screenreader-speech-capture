@@ -283,6 +283,7 @@ export class SpeechLog {
       maxEntries: this.#maxEntries,
       firstSeq: this.#entries.first()?.seq ?? null,
       lastSeq: this.#entries.last()?.seq ?? null,
+      headSeq: this.headSeq,
     };
   }
 
