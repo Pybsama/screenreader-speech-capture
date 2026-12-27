@@ -232,6 +232,7 @@ export function bridgeApiContract(setup: (options?: SubjectOptions) => Promise<S
       const session = await api.startSession({ name: 'one' });
       await subject.speak('inside');
       await api.clear('current');
+      expect((await api.status()).buffer).toMatchObject({ lastSeq: 1, headSeq: 2 });
       expect(texts((await readAll(api.readSpeech({ since: 0 }))).entries)).toEqual(['outside']);
       expect((await api.listSessions()).currentId).toBe(session.id);
       await subject.speak('again');

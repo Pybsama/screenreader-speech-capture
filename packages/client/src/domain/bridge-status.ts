@@ -53,6 +53,10 @@ export interface BridgeStatus {
     maxEntries: number;
     firstSeq: number | null;
     lastSeq: number | null;
+    /**
+     * The highest `seq` handed out in this run, even if that entry was later cleared or dropped.
+     * Missing on bridges before API 1.43.
+     */
     headSeq?: number;
   };
   playwright: ServiceStatus;

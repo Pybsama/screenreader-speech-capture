@@ -252,7 +252,7 @@ on following; if it fails, they reject. Details: [Functions](../client-api.md#fu
 ```mermaid
 sequenceDiagram
     accTitle: Wait for silence and record
-    accDescr: The client notes the newest entry, runs the action and follows the stream. Each phrase starts the 500 ms of silence again, and without any speech it ends after 2 seconds. It then reads the buffer to confirm the silence, returns the entries of the recording and moves the cursor to the last one.
+    accDescr: The client notes the highest sequence number issued, runs the action and follows the stream. Each phrase starts the 500 ms of silence again, and without any speech it ends after 2 seconds. It then reads the buffer to confirm the silence, returns the entries of the recording and moves the cursor to the last one.
     participant T as Test
     participant C as Client library
     participant B as Bridge :5151
@@ -260,7 +260,7 @@ sequenceDiagram
 
     T->>C: record(() => page.keyboard.press('Tab'))
     C->>B: GET /api/v1/status
-    B-->>C: buffer.lastSeq 50
+    B-->>C: buffer.headSeq 50
     C->>C: run fn (Tab in the browser)
     SR->>B: "Name, edit, blank" → seq 51
     C->>B: GET /api/v1/speech/stream<br/>Last-Event-ID: 50

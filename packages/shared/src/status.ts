@@ -133,7 +133,8 @@ export const StatusSchema = v.pipe(
         v.pipe(
           integer(0),
           v.description(
-            'Highest seq issued in this run, including cleared and dropped entries. Before the first entry, one less than the first seq. Added in API 1.43.',
+            'The highest `seq` handed out in this run, even if that entry was later cleared or dropped. ' +
+              "Before the run's first entry, one less than the `seq` that entry will get. Added in API 1.43.",
           ),
         ),
       ),
@@ -165,7 +166,7 @@ export const StatusSchema = v.pipe(
   }),
   v.description(
     '`GET /status`. `playwright` since API 1.1, `session` since 1.3, `input` since 1.24, ' +
-      '`tcp.lastSpeechAt` and `playwright.lastError` since 1.33.',
+      '`tcp.lastSpeechAt` and `playwright.lastError` since 1.33, `buffer.headSeq` since 1.43.',
   ),
 );
 

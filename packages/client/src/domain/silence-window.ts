@@ -123,8 +123,8 @@ export function silenceVerdict({
   settled: SettledSilence;
 }): SilenceVerdict {
   const { quietFor, timeout, firstWithin } = timing;
-  // Besides a restart, only a `since` of the caller can reach back to dropped speech: without one,
-  // the truncation is only the gap a scoped clear leaves behind.
+  // Only an explicit `since` can reach back to dropped speech. Without one, and without a
+  // restart, a gap can come from a scoped clear on a bridge before API 1.43.
   const gap = restarted || (sinceGiven && settled.truncated);
   if (!settled.silent) {
     return failed(silenceFailure(quietFor, timeout), settled.seen, { truncated: gap });

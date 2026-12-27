@@ -28,6 +28,16 @@ function setup(clock: FakeClock = new FakeClock()) {
   return { api, clock, sr };
 }
 
+// Before API 1.43 the client could only start from the newest entry still in the buffer.
+function omitHeadSeq(api: FakeBridgeApi) {
+  const status = api.status.bind(api);
+  api.status = async (call) => {
+    const snapshot = await status(call);
+    delete snapshot.buffer.headSeq;
+    return snapshot;
+  };
+}
+
 const texts = (entries: { text: string }[]) => entries.map((e) => e.text);
 
 describe('cursor', () => {
@@ -832,8 +842,13 @@ describe('bridge not observable', () => {
     api.speak('a', 'b');
     api.dropOldest(1);
     await sr.clear({ session: 'none' });
+    omitHeadSeq(api);
     await sr.waitForSilence({ quietFor: 500 });
     expect(clock.now()).toBe(500);
+    expect(api.calls).toContain('list 0');
+
+    // An explicit since includes the dropped entry, so the wait cannot rule out speech.
+    await expect(sr.waitForSilence({ since: 0 })).rejects.toMatchObject({ truncated: true });
   });
 
   it('reads once with timeout 0', async () => {
@@ -1194,7 +1209,12 @@ describe('bridge restart', () => {
     api.speak('a', 'b');
     api.dropOldest(1);
     await sr.clear({ session: 'none' });
+    omitHeadSeq(api);
     await expect(sr.waitForSilence()).resolves.toEqual({ status: 'silent' });
+    expect(api.calls).toContain('list 1000');
+
+    // An explicit since includes the dropped entry, so the wait cannot rule out speech.
+    await expect(sr.waitForSilence({ since: 1000 })).rejects.toMatchObject({ truncated: true });
   });
 
   it('asks nothing extra when nothing is missing', async () => {
