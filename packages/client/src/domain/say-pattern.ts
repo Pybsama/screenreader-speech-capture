@@ -3,7 +3,7 @@
 import { normalizeText } from '@screenreader-speech-capture/shared/rules';
 
 /**
- * Whole words: matches only where no letter, digit, `_` or `-` comes right before or after, case
+ * Whole words: matches only where no letter, mark, digit, `_` or `-` comes right before or after, case
  * ignored, any whitespace between the words. `{ words: 'Listen' }` doesn't match "Listening".
  */
 export interface WordsPattern {
@@ -45,8 +45,8 @@ export interface SayTest {
   find(text: string, from: number): SaidAt | undefined;
 }
 
-/** A letter, digit, `_` or `-`: what may not touch whole words. */
-const WORD_CHAR = '[\\p{L}\\p{N}_-]';
+/** A letter, mark, digit, `_` or `-`: what may not touch whole words. */
+const WORD_CHAR = '[\\p{L}\\p{M}\\p{N}_-]';
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -57,9 +57,13 @@ const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/
  * substring or no words; callers report that in their own way.
  */
 export function compileSay(pattern: SayPattern, normalize: boolean): SayTest | undefined {
-  const regExp = sayRegExp(pattern, normalize);
+  const prepare = (text: string): string => {
+    if (!normalize && pattern instanceof RegExp) return text;
+    if (!normalize && typeof pattern === 'string') return text.normalize('NFC');
+    return normalizeText(text);
+  };
+  const regExp = sayRegExp(pattern, normalize, prepare);
   if (regExp === undefined) return undefined;
-  const prepare = normalize ? normalizeText : (text: string) => text;
 
   const find = (text: string, from: number): SaidAt | undefined => {
     regExp.lastIndex = from;
@@ -79,17 +83,21 @@ export function compileSay(pattern: SayPattern, normalize: boolean): SayTest | u
 }
 
 /** `pattern` as one global regular expression; `undefined` when it is empty. */
-function sayRegExp(pattern: SayPattern, normalize: boolean): RegExp | undefined {
+function sayRegExp(
+  pattern: SayPattern,
+  normalize: boolean,
+  prepare: (text: string) => string,
+): RegExp | undefined {
   if (pattern instanceof RegExp) {
     let flags = pattern.flags.replace(/[gy]/g, '') + 'g';
     if (normalize && !flags.includes('i')) flags += 'i';
     return new RegExp(pattern.source, flags);
   }
   if (typeof pattern === 'string') {
-    const needle = normalize ? normalizeText(pattern) : pattern;
+    const needle = prepare(pattern);
     return needle === '' ? undefined : new RegExp(escapeRegExp(needle), 'g');
   }
-  const words = pattern.words.trim().split(/\s+/).filter(Boolean);
+  const words = prepare(pattern.words).split(' ').filter(Boolean);
   if (words.length === 0) return undefined;
   const body = words.map(escapeRegExp).join('\\s+');
   return new RegExp(`(?<!${WORD_CHAR})${body}(?!${WORD_CHAR})`, 'giu');

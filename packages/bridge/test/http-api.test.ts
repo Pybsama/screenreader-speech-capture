@@ -255,6 +255,16 @@ describe('HTTP API', () => {
     });
   });
 
+  it('compares in NFC and returns the original speech from a wait', async () => {
+    const bridge = await start({ tcp: { encoding: 'utf-8' } });
+    const text = 'Gro\u0308ße';
+    await send(bridge.tcpPort, text + '\r\n');
+    const response = await fetch(
+      api(bridge, '/speech/wait?contains=größe&normalize=1&timeoutMs=500'),
+    );
+    expect(await json<WaitResultDto>(response)).toMatchObject({ matched: true, entry: { text } });
+  });
+
   it('answers a timeout with 200, matched false and the entries seen so far', async () => {
     const bridge = await start();
     await send(bridge.tcpPort, 'Name, edit\r\n');

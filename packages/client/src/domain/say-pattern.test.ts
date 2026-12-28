@@ -74,6 +74,14 @@ describe('whole words', () => {
     expect(said('Start a session', 'Start asession')).toBe(false);
   });
 
+  it('keeps the dot of a lowercased İ inside the word', () => {
+    expect(said('İstanbul', 'İstanbul')).toBe(true);
+    expect(compileSay({ words: 'İstanbul' }, false)?.test('İstanbul')).toBe(true);
+    expect(said('Istanbul', 'İstanbul')).toBe(false);
+    expect(said('i', 'İstanbul')).toBe(false);
+    expect(said('stanbul', 'İstanbul')).toBe(false);
+  });
+
   it('treats letters outside ASCII as letters', () => {
     expect(said('Größe', 'Puffergröße')).toBe(false);
     expect(said('Größe', 'Größe des Puffers')).toBe(true);
@@ -146,6 +154,7 @@ describe('compileSay and createTextTest', () => {
   ];
   const texts = [
     ...['', ' ', 'Save', 'Saved', 'x\nsave\ny', 'Save   as', 'Save\u00a0As', 'a.b', 'a\nb', 'axb'],
+    'gro\u0308ße',
     ...['(X) [Y]', '$1^', '\\d', 'GRÖSSE Größe', 'İstanbul', 'ß', '😀 ok'],
   ];
 

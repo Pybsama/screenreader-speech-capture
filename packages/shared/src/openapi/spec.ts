@@ -244,7 +244,7 @@ request).
         {
           name: 'contains',
           in: 'query',
-          description: 'Substring to look for.',
+          description: 'Substring to look for. Both texts are compared in Unicode NFC.',
           schema: {
             type: 'string',
             minLength: 1,
@@ -265,7 +265,8 @@ request).
         {
           name: 'normalize',
           in: 'query',
-          description: 'Ignore case and extra whitespace.',
+          description:
+            'Ignore case and extra whitespace. Regular expressions then run on lowercased text in Unicode NFC with whitespace collapsed and trimmed. The pattern and the returned entry are unchanged.',
           schema: {
             type: 'string',
             enum: ['1', 'true', '0', 'false'],
