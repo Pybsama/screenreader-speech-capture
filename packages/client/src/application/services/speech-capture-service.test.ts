@@ -28,6 +28,16 @@ function setup(clock: FakeClock = new FakeClock()) {
   return { api, clock, sr };
 }
 
+function setupWithLargeBuffer() {
+  const { api, sr } = setup();
+  api.pageSize = API_LIMITS.list.max;
+  // This batch must exceed the argument limit of `push(...entries)` to catch a regression.
+  const total = 150_000;
+  api.speak('Start');
+  for (let i = 1; i < total; i++) api.speak('More');
+  return { sr, total };
+}
+
 // Before API 1.43 the client could only start from the newest entry still in the buffer.
 function omitHeadSeq(api: FakeBridgeApi) {
   const status = api.status.bind(api);
@@ -322,6 +332,18 @@ describe('waitForOutput', () => {
   it('rejects an empty string', async () => {
     const { sr } = setup();
     await expect(sr.waitForOutput('')).rejects.toThrow(TypeError);
+  });
+
+  it('searches all unread pages and limits only the timeout history', async () => {
+    const { sr, total } = setupWithLargeBuffer();
+
+    expect(await sr.waitForOutput('Start', { timeout: 0 })).toMatchObject({ seq: 1 });
+    const error = await sr.waitForOutput('never', { timeout: 0 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SpeechTimeoutError);
+    const { entries } = error as SpeechTimeoutError;
+    expect(entries).toHaveLength(API_LIMITS.wait.seen);
+    expect(entries[0]?.seq).toBe(total - API_LIMITS.wait.seen + 1);
+    expect(entries.at(-1)?.seq).toBe(total);
   });
 
   it('keeps only the last speech seen in the timeout error', async () => {
@@ -619,6 +641,17 @@ describe('waitForSilence for speech after a point', () => {
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(SpeechTimeoutError);
     expect(texts((error as SpeechTimeoutError).entries)[0]).toBe('replayed');
+  });
+
+  it('limits the timeout history when an early `since` leaves many pages to read', async () => {
+    const { sr, total } = setupWithLargeBuffer();
+    const error = await sr.waitForSilence({ since: 0, timeout: 0 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SpeechTimeoutError);
+    const { entries } = error as SpeechTimeoutError;
+    expect(entries).toHaveLength(API_LIMITS.wait.seen);
+    expect(entries[0]?.seq).toBe(total - API_LIMITS.wait.seen + 1);
+    expect(entries.at(-1)?.seq).toBe(total);
+    expect(sr.cursor()).toBe(0);
   });
 
   it('counts speech the feed held back', async () => {
