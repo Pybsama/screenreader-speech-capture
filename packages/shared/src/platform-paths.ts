@@ -31,7 +31,8 @@ export function currentHost(): Host {
 /**
  * `<base>/screenreader-speech-capture/<...segments>` for `kind`. Windows uses `%APPDATA%` /
  * `%LOCALAPPDATA%` (or their default under the home directory); Linux and macOS use the XDG
- * directories, for development.
+ * directories, for development. The XDG Base Directory specification treats an empty variable as
+ * unset. We use the same rule on Windows.
  */
 export function appDir(
   kind: AppDirKind,
