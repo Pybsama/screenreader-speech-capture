@@ -324,6 +324,22 @@ describe('waitForOutput', () => {
     await expect(sr.waitForOutput('')).rejects.toThrow(TypeError);
   });
 
+  it('searches all unread pages and limits only the timeout history', async () => {
+    const { api, sr } = setup();
+    api.pageSize = API_LIMITS.list.max;
+    api.speak('Start');
+    const total = 150_000;
+    for (let i = 1; i < total; i++) api.speak('More');
+
+    expect(await sr.waitForOutput('Start', { timeout: 0 })).toMatchObject({ seq: 1 });
+    const error = await sr.waitForOutput('never', { timeout: 0 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SpeechTimeoutError);
+    const { entries } = error as SpeechTimeoutError;
+    expect(entries).toHaveLength(API_LIMITS.wait.seen);
+    expect(entries[0]?.seq).toBe(total - API_LIMITS.wait.seen + 1);
+    expect(entries.at(-1)?.seq).toBe(total);
+  });
+
   it('keeps only the last speech seen in the timeout error', async () => {
     const { api, sr } = setup();
     const total = API_LIMITS.wait.seen + 50;

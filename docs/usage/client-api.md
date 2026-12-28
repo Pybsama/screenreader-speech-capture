@@ -200,6 +200,10 @@ that restarted and is up again by then answers the read as `truncated`: `waitFor
 gives no verdict, and the other calls report it
 ([Restarting the bridge](operations.md#restarting-the-bridge)).
 
+`waitForOutput` and `waitForSequence` search all the speech available after the starting
+position. If the wait times out, `SpeechTimeoutError.entries` holds at most the last 1,000
+speech entries seen during the wait, even with a larger `buffer.maxEntries`.
+
 ## Input requests
 
 `pressKeys`, `click`, `recordKeys`, `recordClick` (the CLI's `press`,

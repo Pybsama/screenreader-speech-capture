@@ -40,7 +40,7 @@ interface SpeechWaitServiceDeps {
 const MAX_SEEN = API_LIMITS.wait.seen;
 
 function remember(seen: SpeechEntry[], entries: SpeechEntry[]): void {
-  seen.push(...entries);
+  seen.push(...entries.slice(-MAX_SEEN));
   if (seen.length > MAX_SEEN) seen.splice(0, seen.length - MAX_SEEN);
 }
 
