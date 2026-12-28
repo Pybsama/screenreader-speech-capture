@@ -31,7 +31,8 @@ export function currentHost(): Host {
 /**
  * `<base>/screenreader-speech-capture/<...segments>` for `kind`. Windows uses `%APPDATA%` /
  * `%LOCALAPPDATA%` (or their default under the home directory); Linux and macOS use the XDG
- * directories, for development.
+ * directories, for development. The XDG Base Directory specification treats an empty variable as
+ * unset. We use the same rule on Windows.
  */
 export function appDir(
   kind: AppDirKind,
@@ -41,14 +42,14 @@ export function appDir(
   if (platform === 'win32') {
     const base =
       kind === 'config'
-        ? (env.APPDATA ?? path.win32.join(home, 'AppData', 'Roaming'))
-        : (env.LOCALAPPDATA ?? path.win32.join(home, 'AppData', 'Local'));
+        ? env.APPDATA || path.win32.join(home, 'AppData', 'Roaming')
+        : env.LOCALAPPDATA || path.win32.join(home, 'AppData', 'Local');
     return path.win32.join(base, APP_DIR_NAME, ...segments);
   }
   const xdg = {
-    config: env.XDG_CONFIG_HOME ?? path.posix.join(home, '.config'),
-    state: env.XDG_STATE_HOME ?? path.posix.join(home, '.local', 'state'),
-    cache: env.XDG_CACHE_HOME ?? path.posix.join(home, '.cache'),
+    config: env.XDG_CONFIG_HOME || path.posix.join(home, '.config'),
+    state: env.XDG_STATE_HOME || path.posix.join(home, '.local', 'state'),
+    cache: env.XDG_CACHE_HOME || path.posix.join(home, '.cache'),
   };
   return path.posix.join(xdg[kind], APP_DIR_NAME, ...segments);
 }

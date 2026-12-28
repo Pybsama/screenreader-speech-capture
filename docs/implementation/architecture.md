@@ -615,7 +615,8 @@ bridge and client: JSON with or without a byte order mark, replaced in one step.
 `@screenreader-speech-capture/shared/platform-paths`: `appDir`
 resolves the per-user config, state and cache folders (`%APPDATA%` / `%LOCALAPPDATA%` on Windows,
 XDG elsewhere). It is shared because the bridge's `config.json` and the client's `client.json` must
-sit in the same folder.
+sit in the same folder. An empty environment variable uses the same default under the home directory
+as an unset one.
 
 `@screenreader-speech-capture/shared/openapi-spec` is the hand-written part of the OpenAPI spec, for
 the e2e [stub bridge](../../e2e/README.md#ui-stubbed-bridge), which takes each endpoint's query

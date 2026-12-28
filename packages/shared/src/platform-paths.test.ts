@@ -20,6 +20,14 @@ describe('appDir on Windows', () => {
     expect(appDir('cache', [], host)).toBe('D:\\Local\\screenreader-speech-capture');
   });
 
+  it.each(['config', 'state', 'cache'] as const)(
+    'treats empty AppData variables as unset for %s',
+    (kind) => {
+      const host = windows({ APPDATA: '', LOCALAPPDATA: '' });
+      expect(appDir(kind, [], host)).toBe(appDir(kind, [], windows()));
+    },
+  );
+
   it('falls back to the AppData folders in the home directory', () => {
     expect(appDir('config', [], windows())).toBe(
       'C:\\Users\\t\\AppData\\Roaming\\screenreader-speech-capture',
@@ -43,6 +51,16 @@ describe.each(['linux', 'darwin'] as const)('appDir on %s', (platform) => {
     expect(appDir('state', ['a'], host)).toBe('/state/screenreader-speech-capture/a');
     expect(appDir('cache', ['a'], host)).toBe('/cache/screenreader-speech-capture/a');
   });
+
+  it.each(['config', 'state', 'cache'] as const)(
+    'treats empty XDG variables as unset for %s',
+    (kind) => {
+      const env = { XDG_CONFIG_HOME: '', XDG_STATE_HOME: '', XDG_CACHE_HOME: '' };
+      expect(appDir(kind, [], { ...linux(env), platform })).toBe(
+        appDir(kind, [], { ...linux(), platform }),
+      );
+    },
+  );
 
   it('falls back to the XDG defaults in the home directory', () => {
     const host = { ...linux(), platform };
