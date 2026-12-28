@@ -200,10 +200,6 @@ that restarted and is up again by then answers the read as `truncated`: `waitFor
 gives no verdict, and the other calls report it
 ([Restarting the bridge](operations.md#restarting-the-bridge)).
 
-`waitForOutput` and `waitForSequence` search all the speech available after the starting
-position. If the wait times out, `SpeechTimeoutError.entries` holds at most the last 1,000
-speech entries seen during the wait, even with a larger `buffer.maxEntries`.
-
 ## Input requests
 
 `pressKeys`, `click`, `recordKeys`, `recordClick` (the CLI's `press`,
@@ -236,7 +232,7 @@ that was partly sent.
 | Error | When |
 |---|---|
 | `SpeechTruncatedError` | `getSpeech` / `getText` without `allowTruncated`: some of the speech asked for is missing (the bridge's buffer was full, or it restarted). `entries` holds what is left; the message suggests raising `buffer.maxEntries`. |
-| `SpeechTimeoutError` | A wait ended without a match (the bridge [could be read](#before-a-wait-says-no)). From `recordKeys` / `recordClick` it also has `startSeq` and `window`, from `recordClick` the `point` clicked. `entries` holds the speech seen while waiting; the message lists the last 20 of them (or says no speech arrived), so a test report shows what was said instead, and `reason` is the message without them. `truncated: true` if speech the wait should have looked at is missing (a full buffer, a restart): the match may have been among it. The message then says so and suggests raising `buffer.maxEntries`. |
+| `SpeechTimeoutError` | A wait ended without a match (the bridge [could be read](#before-a-wait-says-no)). From `recordKeys` / `recordClick` it also has `startSeq` and `window`, from `recordClick` the `point` clicked. For `waitForOutput`, `waitForSequence` and `waitForSilence`, `entries` holds at most the last 1,000 speech entries seen while waiting. For `record` it holds the whole recording. The message lists the last 20 of them (or says no speech arrived), so a test report shows what was said instead, and `reason` is the message without them. `truncated: true` if speech the wait should have looked at is missing (a full buffer, a restart): the match may have been among it. The message then says so and suggests raising `buffer.maxEntries`. |
 | `BridgeNotReadyError` | `waitForReady` timed out. |
 | `BridgeUnreachableError` | No connection to the bridge (wrong URL, bridge not running, network), or no answer, also one that was lost during a wait. `inputMayHaveBeenSent`: see [Input requests](#input-requests). |
 | `BridgeHttpError` | The bridge answered with an [error](http-api.md#errors): `status`, `code`, `details`; `reason` is the bridge's message alone. `kind` says what it means without the status: `rejected` (the request was refused), `not-found`, `input-disabled`, `unavailable` (not ready yet, a `503`), `failed` (any other failure to answer) or `invalid-response` (not the API's contract). New kinds may appear. |
