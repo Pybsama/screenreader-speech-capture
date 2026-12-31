@@ -82,6 +82,13 @@ describe('whole words', () => {
     expect(said('stanbul', 'İstanbul')).toBe(false);
   });
 
+  it.each([
+    ['Warning', '⚠\uFE0FWarning'],
+    ['❤', '❤\uFE0F'],
+  ])('allows a variation selector next to %s', (words, text) => {
+    expect(said(words, text)).toBe(true);
+  });
+
   it('treats letters outside ASCII as letters', () => {
     expect(said('Größe', 'Puffergröße')).toBe(false);
     expect(said('Größe', 'Größe des Puffers')).toBe(true);

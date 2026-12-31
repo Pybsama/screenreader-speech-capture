@@ -13,10 +13,10 @@ export function normalizeText(text: string): string {
 export type TextTest = (text: string) => boolean;
 
 /**
- * Compare substrings in NFC even for case-sensitive waits. With `normalize`, the text (and a substring) go
- * through {@link normalizeText} and a regular expression gets the `i` flag. `g` / `y` are dropped,
- * so the test keeps no state between texts. Returns `undefined` for an empty substring (after
- * normalizing); callers report that in their own way.
+ * Test for a substring or a regular expression. Substrings compare in NFC even in case-sensitive
+ * waits. With `normalize`, the text and any substring go through {@link normalizeText} and a
+ * regular expression gets the `i` flag. `g` / `y` are dropped, so the test keeps no state between
+ * texts. Returns `undefined` for an empty substring after preparation.
  */
 export function createTextTest(match: string | RegExp, normalize: boolean): TextTest | undefined {
   if (match instanceof RegExp) {

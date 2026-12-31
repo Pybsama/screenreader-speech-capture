@@ -21,6 +21,7 @@ describe('createTextTest', () => {
       expect(createTextTest('Größe', normalize)?.('Gro\u0308ße')).toBe(true);
       expect(createTextTest('Gro\u0308ße', normalize)?.('Größe')).toBe(true);
       expect(createTextTest('Große', normalize)?.('Größe')).toBe(false);
+      expect(createTextTest('Gro', normalize)?.('Gro\u0308ße')).toBe(false);
       expect(createTextTest('größe  ändern', normalize)?.('Gro\u0308ße ändern')).toBe(normalize);
     },
   );
