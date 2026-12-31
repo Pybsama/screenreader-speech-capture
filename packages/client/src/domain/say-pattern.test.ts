@@ -85,7 +85,9 @@ describe('whole words', () => {
   it.each([
     ['Warning', '⚠\uFE0FWarning'],
     ['❤', '❤\uFE0F'],
-  ])('allows a variation selector next to %s', (words, text) => {
+    ['Warning', '1\uFE0F\u20E3Warning'],
+    ['1', '1\u20E3'],
+  ])('allows an emoji selector or keycap mark next to %s in %s', (words, text) => {
     expect(said(words, text)).toBe(true);
   });
 

@@ -3,9 +3,9 @@
 import { normalizeText } from '@screenreader-speech-capture/shared/rules';
 
 /**
- * Whole words: no letter, combining mark (except a variation selector), digit, `_` or `-` may
- * touch them. Case is ignored, with any whitespace between the words. `{ words: 'Listen' }`
- * doesn't match "Listening".
+ * Whole words: no letter, combining mark, digit, `_` or `-` may touch them. Variation selectors
+ * and the enclosing keycap mark are allowed. Case is ignored, with any whitespace between the
+ * words. `{ words: 'Listen' }` doesn't match "Listening".
  */
 export interface WordsPattern {
   readonly words: string;
@@ -46,8 +46,8 @@ export interface SayTest {
   find(text: string, from: number): SaidAt | undefined;
 }
 
-// Keep the dot in a lowercased İ inside the word, but let a word follow an emoji's selector.
-const WORD_CHAR = '(?!\\p{Variation_Selector})[\\p{L}\\p{M}\\p{N}_-]';
+// Keep the dot in a lowercased İ inside the word, but allow an emoji's selector or keycap mark.
+const WORD_CHAR = '(?![\\p{Variation_Selector}\\u20E3])[\\p{L}\\p{M}\\p{N}_-]';
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
