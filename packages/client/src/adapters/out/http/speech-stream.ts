@@ -7,7 +7,7 @@ import {
 import { BridgeUnreachableError, INVALID_RESPONSE } from '../../../domain/errors.js';
 import type { SpeechFeedEvent } from '../../../application/ports/out/bridge-api.js';
 import type { Clock } from '../../../application/ports/out/clock.js';
-import { REQUEST_TIMEOUT_MS, type BridgeTransport } from './bridge-transport.js';
+import { discard, REQUEST_TIMEOUT_MS, type BridgeTransport } from './bridge-transport.js';
 import { parseBody } from './check-body.js';
 import { httpError } from './http-error.js';
 import { toEntry, toSession } from './mappers.js';
@@ -79,7 +79,16 @@ export async function* streamSpeech(
       },
       signal: controller.signal,
     });
-    if (!response.body) return;
+    const type = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
+    if (type !== 'text/event-stream' || !response.body) {
+      // For a cloned response, cancellation can wait for the other reader. Fail the feed now.
+      void discard(response);
+      throw httpError(
+        response.status,
+        INVALID_RESPONSE,
+        'expected a text/event-stream body for the live feed',
+      );
+    }
     const text = response.body.pipeThrough(new TextDecoderStream());
     async function* watched(): AsyncGenerator<string> {
       watch(STREAM_IDLE_MS, `no data for ${STREAM_IDLE_MS} ms`);
