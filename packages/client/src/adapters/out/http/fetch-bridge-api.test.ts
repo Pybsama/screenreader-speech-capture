@@ -489,6 +489,9 @@ describe('FetchBridgeApi requests', () => {
         code: 'INVALID_RESPONSE',
         kind: 'invalid-response',
         status: 200,
+        reason: contentType
+          ? `The bridge answered GET /speech/stream with ${contentType} instead of text/event-stream`
+          : 'The bridge answered GET /speech/stream without a Content-Type header',
       });
       expect(cancel).toHaveBeenCalledOnce();
       expect(calls).toHaveLength(1);
@@ -501,7 +504,11 @@ describe('FetchBridgeApi requests', () => {
       () => new Response(null, { status, headers: { 'content-type': 'text/event-stream' } }),
     );
     const feed = connect(fetch, { lastEventId: null, signal: new AbortController().signal });
-    await expect(feed.next()).rejects.toMatchObject({ code: 'INVALID_RESPONSE', status });
+    await expect(feed.next()).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+      status,
+      reason: 'The bridge answered GET /speech/stream without a body',
+    });
   });
 
   it('accepts an event stream with a charset and mixed case', async () => {
@@ -537,6 +544,33 @@ describe('FetchBridgeApi requests', () => {
     });
     await expect(feed.next()).rejects.toBe(invalid);
     expect(calls).toHaveLength(0);
+  });
+
+  it('stops after one retry when a working feed drops and the reconnect returns HTML', async () => {
+    const clock = new ManualClock();
+    const { fetch, calls } = fakeFetch(({ headers }) => {
+      if (headers['last-event-id'] === '0') {
+        return new Response(`id: 1\nevent: entry\ndata: ${JSON.stringify(entryDto)}\n\n`, {
+          headers: { 'content-type': 'text/event-stream' },
+        });
+      }
+      return new Response('<html>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    });
+    const bridge = new FetchBridgeApi({
+      baseUrl: () => Promise.resolve('http://vm:5151'),
+      fetch,
+      clock,
+    });
+    const onRetry = vi.fn();
+    const feed = bridge.speechFeed({ after: 0, signal: new AbortController().signal, onRetry });
+    expect((await feed.next()).value).toMatchObject({ type: 'entry', entry: { seq: 1 } });
+
+    const next = track(feed.next());
+    await clock.advance(5_000);
+    expect(next.error).toMatchObject({ code: 'INVALID_RESPONSE', status: 200 });
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(calls.map((call) => call.headers['last-event-id'])).toEqual(['0', '1']);
+    expect(clock.pending).toBe(0);
   });
 
   it('reconnects with Last-Event-ID when the live feed goes silent', async () => {

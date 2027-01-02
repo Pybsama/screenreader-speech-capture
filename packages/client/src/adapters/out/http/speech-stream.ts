@@ -79,15 +79,18 @@ export async function* streamSpeech(
       },
       signal: controller.signal,
     });
+    const answer = 'The bridge answered GET /speech/stream';
+    if (!response.body) {
+      throw httpError(response.status, INVALID_RESPONSE, `${answer} without a body`);
+    }
     const type = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
-    if (type !== 'text/event-stream' || !response.body) {
+    if (type !== 'text/event-stream') {
       // For a cloned response, cancellation can wait for the other reader. Fail the feed now.
       void discard(response);
-      throw httpError(
-        response.status,
-        INVALID_RESPONSE,
-        'expected a text/event-stream body for the live feed',
-      );
+      const detail = type
+        ? `with ${type} instead of text/event-stream`
+        : 'without a Content-Type header';
+      throw httpError(response.status, INVALID_RESPONSE, `${answer} ${detail}`);
     }
     const text = response.body.pipeThrough(new TextDecoderStream());
     async function* watched(): AsyncGenerator<string> {
